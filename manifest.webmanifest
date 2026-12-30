@@ -1,12 +1,12 @@
 {
-  "name": "se-kvartspris",
-  "short_name": "se-kvartspris",
-  "lang": "en",
+  "name": "Kvartspris & Effekttariff Kalkylator (SE 2026)",
+  "short_name": "Kvartspris SE",
+  "lang": "sv",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ec",
-  "theme_color": "#f5f3ec",
+  "background_color": "#f5f4ef",
+  "theme_color": "#f5f4ef",
   "icons": [
     {
       "src": "./icons/app-192.png",

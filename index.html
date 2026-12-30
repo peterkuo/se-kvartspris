@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="sv" data-region="SE">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="se-kvartspris — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#f5f4ef">
+  <meta name="description" content="Sverige 2026 Elräkning: 15-minuters kvartspris (Nord Pool SE1–SE4), Ellevio effekttariff (topp-3 med 50 % nattvikt 22–06), 2026 energiskatt (36,0/26,4 öre) och 25 % moms — 100 % lokalt.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="se-kvartspris">
-  <meta property="og:description" content="se-kvartspris — a simple offline counter for phones, tablets and desktops.">
-  <title>se-kvartspris</title>
+  <meta property="og:title" content="Kvartspris &amp; Effekttariff Kalkylator (SE 2026)">
+  <meta property="og:description" content="Räkna ut besparing av nattladdning kl. 22–06 med 2026 års energiskatt (36,0/26,4 öre), 15-minuters kvartspris (SE1–SE4), 50 % nattvikt i effekttariff och 25 % moms.">
+  <title>Kvartspris &amp; Effekttariff</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,9 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,59 +27,320 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">se-kvartspris</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main data-region="SE">
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+          <strong id="appTitle" data-text="appTitle">Kvartspris &amp; Effekttariff</strong>
+          <span class="region-pill" dir="ltr" data-text="regionBadge">SE · 2026</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <button id="undoStepBtn" type="button" class="icon-btn" aria-label="Ångra" disabled>↶</button>
+        <button id="redoStepBtn" type="button" class="icon-btn" aria-label="Gör om" disabled>↷</button>
+        <button id="help" type="button" class="icon-btn" aria-label="Hjälp &amp; inställningar" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReview" class="law-banner" role="status" hidden>
+      <span data-text="lawReviewText">Skattesatser för 2026 (gäller fr.o.m. 2026-01-01: energiskatt 36,0 öre/kWh exkl. moms, Norrlandsavdrag 26,4 öre). Från 2027, kontrollera nya satser hos Skatteverket och Ei.</span>
+    </div>
+
+    <div id="storageBanner" class="storage-banner" role="status" hidden>
+      <span data-text="storageRecoveryMsg">Sparade inställningar hade ett nyare eller oläsbart format. Säkra standardvärden används.</span>
+      <button id="recoverStorageBtn" type="button" class="btn-ghost" data-text="storageRecoverBtn">Återställ sparade data</button>
+    </div>
+
+    <div id="errorBanner" class="storage-banner" role="alert" hidden>
+      <span data-text="errorRecovery">Oväntat fel. Återställ fälten eller ladda om sidan.</span>
+      <button id="errorReset" type="button" class="btn-ghost" data-text="reset">Återställ</button>
+    </div>
+
+    <div class="workbench-grid">
+      <div class="results-col">
+        <section class="card hero-card" aria-live="polite">
+          <div class="hero-head">
+            <span class="label" data-text="heroLabel">Besparing vid nattflytt (kl. 22:00–06:00)</span>
+            <span id="statusPill" class="status-pill" data-status="ok">Nattflytt sparar 560,37 kr/mån</span>
+          </div>
+
+          <div class="hero-metric">
+            <output id="monthlySavingsOut" dir="ltr">+560,37 kr / mån</output>
+            <span id="annualSavingsOut" class="sub-metric num" dir="ltr">+6 724,44 kr / år</span>
+          </div>
+
+          <div class="compare-bars" aria-hidden="true">
+            <div class="bar-row">
+              <span class="bar-label" data-text="barDayLabel">Oflyttad dag / mån</span>
+              <div class="bar-track"><span id="barDayFill" class="bar-fill bar-day" style="width:100%"></span></div>
+              <strong id="barDayVal" class="bar-val num" dir="ltr">2 967,75 kr</strong>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label" data-text="barNightLabel">Natt 22–06 / mån</span>
+              <div class="bar-track"><span id="barNightFill" class="bar-fill bar-night" style="width:81%"></span></div>
+              <strong id="barNightVal" class="bar-val num accent-text" dir="ltr">2 407,38 kr</strong>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label" data-text="barTaxGridLabel">Skatt + elnät</span>
+              <div class="bar-track"><span id="barTaxGridFill" class="bar-fill bar-tax" style="width:34%"></span></div>
+              <strong id="barTaxGridVal" class="bar-val num" dir="ltr">1 019,00 kr</strong>
+            </div>
+          </div>
+
+          <div class="hero-foot-grid">
+            <div class="foot-cell">
+              <span class="muted" data-text="kpiSpotSaveLabel">Kvartspris-besparing</span>
+              <strong id="spotSaveOut" class="num" dir="ltr">276,00 kr / mån</strong>
+              <small id="spotSaveSub" class="cell-sub num" dir="ltr">−20 % på spot · 73,60 öre/kWh exkl. moms</small>
+            </div>
+            <div class="foot-cell">
+              <span class="muted" data-text="kpiPeakSaveLabel">Effekttariff-besparing</span>
+              <strong id="peakSaveOut" class="num" dir="ltr">284,37 kr / mån</strong>
+              <small id="peakSaveSub" class="cell-sub num" dir="ltr">3,50 kW effektiv topp (50 % nattvikt)</small>
+            </div>
+            <div class="foot-cell">
+              <span class="muted" data-text="kpiAllInLabel">Totalpris natt (inkl. moms)</span>
+              <strong id="allInNightOut" class="num" dir="ltr">200,62 öre/kWh</strong>
+              <small id="allInNightSub" class="cell-sub num" dir="ltr">Dag: 247,31 öre/kWh · Moms: 481,48 kr/mån</small>
+            </div>
+            <div class="foot-cell">
+              <span class="muted" data-text="kpiTaxFloorLabel">2026 Skatt + överföring</span>
+              <strong id="taxFloorOut" class="num" dir="ltr">52,00 öre/kWh</strong>
+              <small id="taxFloorSub" class="cell-sub num" dir="ltr">36,0 öre skatt (+moms) + 7,00 öre nät</small>
+            </div>
+          </div>
+
+          <p id="insightBanner" class="insight-banner"></p>
+        </section>
+
+        <section class="card actions-card">
+          <p class="statutory-bar" data-text="formulaRuleBar">Exakt öresaritmetik (BigInt HALF_UP) · 2026 Energiskatt 36,0/26,4 öre · 25 % moms · Effekttariff 50 % natt</p>
+          <div class="trace-meta" dir="ltr">
+            <span data-text="traceLabel">Aktivt regelverk:</span>
+            <code id="traceRuleVal">se-kvartspris-2026 · 2026-12-30</code>
+          </div>
+
+          <button id="shareIncludeScenarioBtn" type="button" class="privacy-optin-btn" aria-pressed="false">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span data-text="shareIncludeScenarioLabel">Inkludera min förbrukning, priser &amp; #-länk vid delning</span>
+          </button>
+
+          <div class="action-row">
+            <button id="shareBtn" type="button" class="btn-primary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>
+              <span data-text="shareResultBtn">Dela</span>
+            </button>
+            <button id="copySummary" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span data-text="copySummary">Kopiera</span>
+            </button>
+            <button id="exportCsvBtn" type="button" class="btn-ghost" data-text="exportCsvBtn">CSV</button>
+            <button id="printBtn" type="button" class="btn-ghost" data-text="printBtn">Skriv ut</button>
+            <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Återställ</button>
+          </div>
+
+          <div id="copyFallbackBox" class="copy-fallback" hidden>
+            <div class="copy-fallback-head">
+              <label for="copyFallbackArea" data-text="copyManualHint">Markera och kopiera sammanställningen:</label>
+              <button id="closeCopyFallbackBtn" type="button" class="btn-ghost" data-text="close">Stäng</button>
+            </div>
+            <textarea id="copyFallbackArea" rows="4" readonly></textarea>
+          </div>
+
+          <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+        </section>
+      </div>
+
+      <div class="controls-col">
+        <section class="card controls-card">
+          <div class="field preset-field">
+            <span class="label" data-text="presetLabel">Svenska hushållsscenarier (SE 2026 · Nord Pool + Ellevio)</span>
+            <div class="preset-grid" role="group">
+              <button id="presetSe1LuleaBtn" type="button" class="preset-btn" aria-pressed="false" data-text="presetSe1Lulea">SE1 Luleå · 1 500</button>
+              <button id="presetSe3StockholmBtn" type="button" class="preset-btn" aria-pressed="true" data-text="presetSe3Stockholm">SE3 Sthlm · 1 200</button>
+              <button id="presetSe4MalmoBtn" type="button" class="preset-btn" aria-pressed="false" data-text="presetSe4Malmo">SE4 Malmö · 1 600</button>
+              <button id="presetSe3AptBtn" type="button" class="preset-btn" aria-pressed="false" data-text="presetSe3Apt">SE3 Lgh · 300</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="label" data-text="zoneLabel">Elområde (Nord Pool SE1–SE4 · skatt väljs separat)</span>
+            <div class="seg-row-4" role="group">
+              <button type="button" class="seg-btn" data-bidding-zone="SE1" aria-pressed="false" data-text="zoneSe1">SE1 Luleå</button>
+              <button type="button" class="seg-btn" data-bidding-zone="SE2" aria-pressed="false" data-text="zoneSe2">SE2 Sundsvall</button>
+              <button type="button" class="seg-btn" data-bidding-zone="SE3" aria-pressed="true" data-text="zoneSe3">SE3 Stockholm</button>
+              <button type="button" class="seg-btn" data-bidding-zone="SE4" aria-pressed="false" data-text="zoneSe4">SE4 Malmö</button>
+            </div>
+          </div>
+
+          <div class="num-grid">
+            <div class="field">
+              <span class="label" data-text="taxRegionLabel">Energiskatt (kommunbaserat)</span>
+              <div class="seg-row-2" role="group">
+                <button type="button" class="seg-btn" data-tax-region="standard" aria-pressed="true" data-text="taxRegionStandard">Ordinarie · 36,0 öre</button>
+                <button type="button" class="seg-btn" data-tax-region="north" aria-pressed="false" data-text="taxRegionNorth">Norrland · 26,4 öre</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="label" data-text="tariffModelLabel">Elnätsmodell (16A 450 / 20A 590 / 25A 740 kr)</span>
+              <div class="seg-row-2" role="group">
+                <button id="tariffEffektBtn" type="button" class="seg-btn" aria-pressed="true" data-text="tariffEffekt">Effekttariff · 81,25 kr</button>
+                <button id="tariffFuse20Btn" type="button" class="seg-btn" aria-pressed="false" data-text="tariffFuse20">Säkring 20A · 0 kr</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="label" data-text="shiftProfileLabel">Antagen nattflyttsprofil kl. 22–06 (illustrativt scenario · ej skatt/nät)</span>
+            <div class="seg-row-3" role="group">
+              <button type="button" class="seg-btn" data-shift-profile="light" aria-pressed="false" data-text="profileLight">Tvätt/disk · −10 % · 0,7×</button>
+              <button type="button" class="seg-btn" data-shift-profile="evNight" aria-pressed="true" data-text="profileEvNight">Elbil 22–06 · −20 % · 0,5×</button>
+              <button type="button" class="seg-btn" data-shift-profile="evHeatNight" aria-pressed="false" data-text="profileEvHeatNight">Elbil+VP · −28 % · 0,5×</button>
+            </div>
+          </div>
+
+          <div class="statutory-box">
+            <strong data-text="statutoryBoxTitle">2026 Energiskatt (Skatteverket): 36,0 öre exkl. moms (45,0 öre inkl. 25 % moms)</strong>
+            <small data-text="statutoryBoxDetail">Norrlandsavdrag (kommuner i SE1/SE2): 26,4 öre (33,0 öre inkl. moms) · Effekttariff (DSO / Ellevio jan–maj 2026): 81,25 kr/kW (topp-3, max 1 topp/dygn, 50 % kl. 22–06), 395 kr fast, 7 öre/kWh · Ellevio fr.o.m. 1 jun 2026 Säkringsabonnemang (0 kr/kW): 16A 450 / 20A 590 / 25A 740 kr + 26 öre/kWh.</small>
+          </div>
+
+          <div class="num-grid">
+            <div class="field">
+              <label for="monthlyKwhInput" class="label" data-text="monthlyKwhLabel">Månadsförbrukning (kWh/mån)</label>
+              <div class="stepper">
+                <button id="kwhDown" type="button" aria-label="-100 kWh">−100</button>
+                <input size="1" id="monthlyKwhInput" type="text" inputmode="numeric" autocomplete="off" data-min="0" data-max="15000" value="1200" dir="ltr">
+                <button id="kwhUp" type="button" aria-label="+100 kWh">+100</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="spotOreInput" class="label" data-text="spotOreLabel">Kvartspris spot exkl. moms (öre/kWh)</label>
+              <div class="stepper">
+                <button id="spotDown" type="button" aria-label="-5 öre" data-text="stepFiveDown">−5</button>
+                <input size="1" id="spotOreInput" type="text" inputmode="decimal" autocomplete="off" data-min="0,00" data-max="500,00" value="92,00" dir="ltr">
+                <button id="spotUp" type="button" aria-label="+5 öre" data-text="stepFiveUp">+5</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="num-grid">
+            <div class="field">
+              <label for="peakKwInput" class="label" data-text="peakKwLabel">Effekttopp snitt topp-3 (kW)</label>
+              <div class="stepper">
+                <button id="peakKwDown" type="button" aria-label="-0.5 kW" data-text="stepHalfKwDown">−0,5</button>
+                <input size="1" id="peakKwInput" type="text" inputmode="decimal" autocomplete="off" data-min="0,0" data-max="50,0" value="7,0" dir="ltr">
+                <button id="peakKwUp" type="button" aria-label="+0.5 kW" data-text="stepHalfKwUp">+0,5</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="peakFeeInput" class="label" data-text="peakFeeLabel">Effektavgift inkl. moms (kr/kW)</label>
+              <div class="stepper">
+                <button id="peakFeeDown" type="button" aria-label="-5 kr" data-text="stepFiveDown">−5</button>
+                <input size="1" id="peakFeeInput" type="text" inputmode="decimal" autocomplete="off" data-min="0,00" data-max="300,00" value="81,25" dir="ltr">
+                <button id="peakFeeUp" type="button" aria-label="+5 kr" data-text="stepFiveUp">+5</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="num-grid">
+            <div class="field">
+              <label for="fixedGridInput" class="label" data-text="fixedGridLabel">Fast elnätsavgift inkl. moms (kr/mån)</label>
+              <div class="stepper">
+                <button id="fixedGridDown" type="button" aria-label="-25 kr">−25</button>
+                <input size="1" id="fixedGridInput" type="text" inputmode="decimal" autocomplete="off" data-min="0,00" data-max="3000,00" value="395,00" dir="ltr">
+                <button id="fixedGridUp" type="button" aria-label="+25 kr">+25</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="gridTransferInput" class="label" data-text="gridTransferLabel">Överföringsavgift inkl. moms (öre/kWh)</label>
+              <div class="stepper">
+                <button id="gridTransferDown" type="button" aria-label="-1 öre" data-text="stepOneDown">−1</button>
+                <input size="1" id="gridTransferInput" type="text" inputmode="decimal" autocomplete="off" data-min="0,00" data-max="100,00" value="7,00" dir="ltr">
+                <button id="gridTransferUp" type="button" aria-label="+1 öre" data-text="stepOneUp">+1</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+      <h2 id="guide" data-text="help">Hjälp &amp; inställningar</h2>
+      <button id="close" aria-label="Stäng">×</button>
     </form>
+
     <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
+      <label for="language" data-text="language">Språk</label>
+      <select id="language" aria-label="Språk"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <button id="share" type="button" class="share-top-btn">
+      <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>
+      <span data-text="share">Dela applänk</span>
+    </button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Officiella 2026-satser: Energiskatt, Kvartspris &amp; Effekttariff</h3>
+      <p data-text="rulesBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="scopeHeading">Avgränsningar &amp; nattflytt kl. 22:00–06:00</h3>
+      <p data-text="scopeBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="disclaimerHeading">Ansvarsfriskrivning &amp; integritet</h3>
+      <p data-text="disclaimerBody"></p>
+    </section>
+
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <button id="update" type="button" data-text="checkUpdate" hidden>Sök efter uppdateringar och installera</button>
     <p data-text="browserUpdates"></p>
     <span id="updateStatus" role="status"></span>
     <a id="offline" href="./offline.html" download="se-kvartspris.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+      <span data-text="download">Ladda ner offline-HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
     </a>
     <p data-text="downloadHelp"></p>
     <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <summary data-text="pastTitle">Versionshistorik</summary>
+      <div class="current-version"><span data-text="pastCurrent">Aktuell version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
       <p data-text="pastHint"></p>
       <p id="versionNotice" role="status" hidden></p>
       <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Visa alla versioner</button>
     </details>
     <h3>iPhone / iPad</h3>
     <p data-text="installApple"></p>
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=se-kvartspris&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Fler appar av TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=se-kvartspris&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Rapportera fel / förslag / önskemål</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Ångra</button>
+  </div>
 </body>
 </html>

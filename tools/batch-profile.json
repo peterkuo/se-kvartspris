@@ -1,0 +1,63 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.0.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "SE-KVARTS-AMOUNT-001: Exact Swedish öre / kr (0,00 .. 3000,00) with Swedish decimal comma, rejecting grouping separators and sub-öre precision",
+      "regional": true
+    },
+    "monthlyKwhField": {
+      "kind": "field",
+      "basis": "SE-KVARTS-FIELD-KWH-001: Monthly consumption accepts integer 0..15000 kWh and retracts on decimals, negatives, or >15000",
+      "regional": true
+    },
+    "spotOreField": {
+      "kind": "field",
+      "basis": "SE-KVARTS-FIELD-SPOT-001: Spot price excl. moms accepts 0,00..500,00 öre/kWh and retracts on invalid precision or out-of-range values",
+      "regional": true
+    },
+    "peakKwField": {
+      "kind": "field",
+      "basis": "SE-KVARTS-FIELD-PEAK-001: Top-3 average peak power accepts 0,0..50,0 kW (1 decimal) and retracts on 2 decimals, negatives, or >50,0",
+      "regional": true
+    },
+    "peakFeeField": {
+      "kind": "field",
+      "basis": "SE-KVARTS-FIELD-PEAKFEE-001: Effekttariff rate accepts 0,00..300,00 kr/kW incl. moms and retracts on invalid values",
+      "regional": true
+    },
+    "norrlandsavdragZoneBoundary": {
+      "kind": "boundary",
+      "basis": "SE-KVARTS-BOUNDARY-TAX-REGION: Decoupled taxRegion north -> standard in SE2 switches 2026 Energiskatt incl. 25% moms from 33,0 öre (Norrlandsavdrag) to 45,0 öre/kWh",
+      "regional": true
+    },
+    "shiftProfileNightDiscountBoundary": {
+      "kind": "boundary",
+      "basis": "SE-KVARTS-BOUNDARY-SHIFT-PROFILE: Switching shiftProfile light -> evNight -> evHeatNight increases spot discount 10% -> 20% -> 28% without reducing Energiskatt",
+      "regional": true
+    },
+    "zeroKwhDivisionGuard": {
+      "kind": "boundary",
+      "basis": "SE-KVARTS-BOUNDARY-ZERO-KWH: Transitioning monthlyKwh 0 -> 1 -> 2 activates all-in unit cost cleanly without division by zero",
+      "regional": true
+    }
+  }
+}

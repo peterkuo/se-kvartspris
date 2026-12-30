@@ -1,0 +1,951 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "se-kvartspris",
+  "cases": [
+    {
+      "id": "SE-KVARTS-01-DEFAULT-SE3-VILLA-EV",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "se-kvartspris-2026",
+      "sourceRefs": [
+        "skatteverket.se-energiskatt-2026-36.0-ore",
+        "ellevio.se-effekttariff-2026-81.25kr-395kr-7ore"
+      ],
+      "input": {
+        "biddingZone": "SE3",
+        "shiftProfile": "evNight",
+        "monthlyKwh": "1200",
+        "spotOreNet": "92,00",
+        "peakKw": "7,0",
+        "peakFeeKrKwGross": "81,25",
+        "fixedGridKrMoGross": "395,00",
+        "gridTransferOreGross": "7,00"
+      },
+      "expected": {
+        "energiskattNetTenthOre": 360,
+        "energiskattGrossTenthOre": 450,
+        "isNorrlandTax": 0,
+        "spotFactorPct": 80,
+        "spotDiscountPct": 20,
+        "nightPeakFactorPct": 50,
+        "shiftedSpotHunOre": "7360",
+        "shiftedPeakHunKw": "350",
+        "unshiftedSpotOre": "138000",
+        "shiftedSpotOre": "110400",
+        "energiskattGrossOre": "54000",
+        "gridTransferOre": "8400",
+        "unshiftedPeakOre": "56875",
+        "shiftedPeakOre": "28438",
+        "unshiftedMonthlyOre": "296775",
+        "shiftedMonthlyOre": "240738",
+        "unshiftedAnnualOre": "3561300",
+        "shiftedAnnualOre": "2888856",
+        "spotSavingsMonthlyOre": "27600",
+        "peakSavingsMonthlyOre": "28437",
+        "totalSavingsMonthlyOre": "56037",
+        "totalSavingsAnnualOre": "672444",
+        "shiftedVatMonthlyOre": "48148",
+        "fixedFloorGrossHunOre": "5200",
+        "hasKwh": true,
+        "unshiftedAllInHunOre": "24731",
+        "shiftedAllInHunOre": "20062"
+      },
+      "derivation": [
+        "SE3 2026 standard Energiskatt = 36.0 öre/kWh excl. moms (45.0 öre/kWh incl. 25% moms) -> 1200 * 45.0 = 540.00 kr/mo",
+        "Spot unshifted = 1200 * 92.00 * 1.25 / 100 = 1,380.00 kr; EV night (-20%) = 1,104.00 kr -> Spot savings = 276.00 kr/mo",
+        "Ellevio Effekttariff = 7.0 kW * 81.25 = 568.75 kr vs 3.50 kW (50% night weight 22-06) * 81.25 = 284.38 kr -> Peak savings = 284.37 kr/mo",
+        "Total monthly = 2,967.75 kr vs 2,407.38 kr -> Saves 560.37 kr/mo (6,724.44 kr/yr)"
+      ]
+    },
+    {
+      "id": "SE-KVARTS-02-SE1-LULEA-NORRLANDSAVDRAG",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "se-kvartspris-2026",
+      "sourceRefs": [
+        "skatteverket.se-norrlandsavdrag-2026-26.4-ore",
+        "ellevio.se-effekttariff-2026"
+      ],
+      "input": {
+        "biddingZone": "SE1",
+        "taxRegion": "north",
+        "shiftProfile": "evNight",
+        "monthlyKwh": "1500",
+        "spotOreNet": "48,00",
+        "peakKw": "8,0",
+        "peakFeeKrKwGross": "81,25",
+        "fixedGridKrMoGross": "395,00",
+        "gridTransferOreGross": "7,00"
+      },
+      "expected": {
+        "energiskattNetTenthOre": 264,
+        "energiskattGrossTenthOre": 330,
+        "isNorrlandTax": 1,
+        "unshiftedSpotOre": "90000",
+        "shiftedSpotOre": "72000",
+        "energiskattGrossOre": "49500",
+        "gridTransferOre": "10500",
+        "unshiftedPeakOre": "65000",
+        "shiftedPeakOre": "32500",
+        "unshiftedMonthlyOre": "254500",
+        "shiftedMonthlyOre": "204000",
+        "spotSavingsMonthlyOre": "18000",
+        "peakSavingsMonthlyOre": "32500",
+        "totalSavingsMonthlyOre": "50500",
+        "totalSavingsAnnualOre": "606000",
+        "fixedFloorGrossHunOre": "4000",
+        "shiftedAllInHunOre": "13600"
+      },
+      "derivation": [
+        "SE1 applies 2026 Norrlandsavdrag (-9.6 öre excl. moms): 26.4 öre excl. moms = 33.0 öre/kWh incl. 25% moms -> 1500 * 33.0 = 495.00 kr/mo",
+        "Night shift saves 180.00 kr/mo on spot + 325.00 kr/mo on Effekttariff = 505.00 kr/mo (6,060.00 kr/yr)"
+      ]
+    },
+    {
+      "id": "SE-KVARTS-03-SE4-MALMO-HP-EV",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "se-kvartspris-2026",
+      "sourceRefs": [
+        "skatteverket.se-energiskatt-2026-36.0-ore",
+        "ellevio.se-effekttariff-2026"
+      ],
+      "input": {
+        "biddingZone": "SE4",
+        "shiftProfile": "evHeatNight",
+        "monthlyKwh": "1600",
+        "spotOreNet": "124,00",
+        "peakKw": "9,5",
+        "peakFeeKrKwGross": "81,25",
+        "fixedGridKrMoGross": "395,00",
+        "gridTransferOreGross": "7,00"
+      },
+      "expected": {
+        "spotFactorPct": 72,
+        "spotDiscountPct": 28,
+        "shiftedSpotHunOre": "8928",
+        "shiftedPeakHunKw": "475",
+        "unshiftedSpotOre": "248000",
+        "shiftedSpotOre": "178560",
+        "energiskattGrossOre": "72000",
+        "gridTransferOre": "11200",
+        "unshiftedPeakOre": "77188",
+        "shiftedPeakOre": "38594",
+        "unshiftedMonthlyOre": "447888",
+        "shiftedMonthlyOre": "339854",
+        "spotSavingsMonthlyOre": "69440",
+        "peakSavingsMonthlyOre": "38594",
+        "totalSavingsMonthlyOre": "108034",
+        "totalSavingsAnnualOre": "1296408"
+      },
+      "derivation": [
+        "SE4 EV+HP (-28% spot, 0.5x peak): 9.5 kW -> 4.75 kW billed; unshifted peak 771.88 kr vs shifted 385.94 kr",
+        "Spot saves 694.40 kr/mo + Peak saves 385.94 kr/mo = 1,080.34 kr/mo (12,964.08 kr/yr)"
+      ]
+    },
+    {
+      "id": "SE-KVARTS-04-SE3-APARTMENT-NO-PEAK-FEE",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "se-kvartspris-2026",
+      "sourceRefs": [
+        "ellevio.se-lagenhetsabonnemang-2026-120kr-26ore"
+      ],
+      "input": {
+        "biddingZone": "SE3",
+        "shiftProfile": "light",
+        "monthlyKwh": "300",
+        "spotOreNet": "92,00",
+        "peakKw": "0,0",
+        "peakFeeKrKwGross": "0,00",
+        "fixedGridKrMoGross": "120,00",
+        "gridTransferOreGross": "26,00"
+      },
+      "expected": {
+        "unshiftedSpotOre": "34500",
+        "shiftedSpotOre": "31050",
+        "energiskattGrossOre": "13500",
+        "gridTransferOre": "7800",
+        "unshiftedPeakOre": "0",
+        "shiftedPeakOre": "0",
+        "unshiftedMonthlyOre": "67800",
+        "shiftedMonthlyOre": "64350",
+        "spotSavingsMonthlyOre": "3450",
+        "peakSavingsMonthlyOre": "0",
+        "totalSavingsMonthlyOre": "3450",
+        "totalSavingsAnnualOre": "41400",
+        "fixedFloorGrossHunOre": "7100"
+      },
+      "derivation": [
+        "Ellevio 2026 apartment plan (120 kr/mo fixed, 26.00 öre/kWh transfer, 0 kr peak fee): light shift saves 34.50 kr/mo on spot only"
+      ]
+    },
+    {
+      "id": "SE-KVARTS-05-SE2-SUNDSVALL-STANDARD-TAX",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "se-kvartspris-2026",
+      "sourceRefs": [
+        "skatteverket.se-energiskatt-2026-36.0-ore"
+      ],
+      "input": {
+        "biddingZone": "SE2",
+        "shiftProfile": "evNight",
+        "monthlyKwh": "1000",
+        "spotOreNet": "50,00",
+        "peakKw": "6,0",
+        "peakFeeKrKwGross": "81,25",
+        "fixedGridKrMoGross": "395,00",
+        "gridTransferOreGross": "7,00"
+      },
+      "expected": {
+        "energiskattNetTenthOre": 360,
+        "isNorrlandTax": 0,
+        "unshiftedSpotOre": "62500",
+        "shiftedSpotOre": "50000",
+        "energiskattGrossOre": "45000",
+        "gridTransferOre": "7000",
+        "unshiftedPeakOre": "48750",
+        "shiftedPeakOre": "24375",
+        "unshiftedMonthlyOre": "202750",
+        "shiftedMonthlyOre": "165875",
+        "spotSavingsMonthlyOre": "12500",
+        "peakSavingsMonthlyOre": "24375",
+        "totalSavingsMonthlyOre": "36875",
+        "totalSavingsAnnualOre": "442500"
+      },
+      "derivation": [
+        "SE2 standard 36.0 öre excl. moms tax: unshifted 2,027.50 kr vs shifted 1,658.75 kr -> saves 368.75 kr/mo"
+      ]
+    },
+    {
+      "id": "SE-KVARTS-06-ZERO-KWH-FIXED-AND-PEAK-ONLY",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "se-kvartspris-2026",
+      "sourceRefs": [
+        "se-kvartspris/zero-kwh-div-guard"
+      ],
+      "input": {
+        "biddingZone": "SE3",
+        "shiftProfile": "evNight",
+        "monthlyKwh": "0",
+        "spotOreNet": "92,00",
+        "peakKw": "4,0",
+        "peakFeeKrKwGross": "81,25",
+        "fixedGridKrMoGross": "395,00",
+        "gridTransferOreGross": "7,00"
+      },
+      "expected": {
+        "unshiftedSpotOre": "0",
+        "shiftedSpotOre": "0",
+        "energiskattGrossOre": "0",
+        "gridTransferOre": "0",
+        "unshiftedPeakOre": "32500",
+        "shiftedPeakOre": "16250",
+        "unshiftedMonthlyOre": "72000",
+        "shiftedMonthlyOre": "55750",
+        "spotSavingsMonthlyOre": "0",
+        "peakSavingsMonthlyOre": "16250",
+        "totalSavingsMonthlyOre": "16250",
+        "hasKwh": false,
+        "unshiftedAllInHunOre": "0",
+        "shiftedAllInHunOre": "0"
+      },
+      "derivation": [
+        "0 kWh guards all-in unit cost division by zero (hasKwh=false -> 0) while retaining fixed grid and peak fee comparison"
+      ]
+    },
+    {
+      "id": "SE-KVARTS-07-ZERO-KWH-ZERO-KW-IDLE-CABIN",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "se-kvartspris-2026",
+      "sourceRefs": [
+        "se-kvartspris/zero-usage-idle"
+      ],
+      "input": {
+        "biddingZone": "SE3",
+        "shiftProfile": "evNight",
+        "monthlyKwh": "0",
+        "spotOreNet": "92,00",
+        "peakKw": "0,0",
+        "peakFeeKrKwGross": "81,25",
+        "fixedGridKrMoGross": "395,00",
+        "gridTransferOreGross": "7,00"
+      },
+      "expected": {
+        "unshiftedMonthlyOre": "39500",
+        "shiftedMonthlyOre": "39500",
+        "totalSavingsMonthlyOre": "0",
+        "totalSavingsAnnualOre": "0",
+        "hasKwh": false
+      },
+      "derivation": [
+        "Idle cabin with 0 kWh and 0.0 kW pays only 395.00 kr/mo fixed fuse fee with 0.00 kr savings"
+      ]
+    },
+    {
+      "id": "SE-KVARTS-08-ZERO-SPOT-PRICE-FLOOR-TAX-INVARIANT",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "se-kvartspris-2026",
+      "sourceRefs": [
+        "skatteverket.se-energiskatt-2026-36.0-ore"
+      ],
+      "input": {
+        "biddingZone": "SE3",
+        "shiftProfile": "evHeatNight",
+        "monthlyKwh": "1000",
+        "spotOreNet": "0,00",
+        "peakKw": "5,0",
+        "peakFeeKrKwGross": "81,25",
+        "fixedGridKrMoGross": "395,00",
+        "gridTransferOreGross": "7,00"
+      },
+      "expected": {
+        "unshiftedSpotOre": "0",
+        "shiftedSpotOre": "0",
+        "energiskattGrossOre": "45000",
+        "gridTransferOre": "7000",
+        "unshiftedPeakOre": "40625",
+        "shiftedPeakOre": "20313",
+        "unshiftedMonthlyOre": "132125",
+        "shiftedMonthlyOre": "111813",
+        "spotSavingsMonthlyOre": "0",
+        "peakSavingsMonthlyOre": "20312",
+        "totalSavingsMonthlyOre": "20312"
+      },
+      "derivation": [
+        "At 0.00 öre/kWh spot, night shifting saves 0.00 kr on spot (Energiskatt 450 kr + transfer 70 kr invariant), only 203.12 kr/mo on Effekttariff"
+      ]
+    },
+    {
+      "id": "SE-KVARTS-09-LIGHT-SHIFT-70PCT-PEAK",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "se-kvartspris-2026",
+      "sourceRefs": [
+        "ellevio.se-effekttariff-2026"
+      ],
+      "input": {
+        "biddingZone": "SE3",
+        "shiftProfile": "light",
+        "monthlyKwh": "800",
+        "spotOreNet": "100,00",
+        "peakKw": "6,0",
+        "peakFeeKrKwGross": "81,25",
+        "fixedGridKrMoGross": "395,00",
+        "gridTransferOreGross": "7,00"
+      },
+      "expected": {
+        "spotFactorPct": 90,
+        "nightPeakFactorPct": 70,
+        "shiftedPeakHunKw": "420",
+        "unshiftedSpotOre": "100000",
+        "shiftedSpotOre": "90000",
+        "unshiftedPeakOre": "48750",
+        "shiftedPeakOre": "34125",
+        "unshiftedMonthlyOre": "229850",
+        "shiftedMonthlyOre": "205225",
+        "spotSavingsMonthlyOre": "10000",
+        "peakSavingsMonthlyOre": "14625",
+        "totalSavingsMonthlyOre": "24625"
+      },
+      "derivation": [
+        "Light shift (-10% spot, 0.7x peak): 6.0 kW -> 4.20 kW billed; saves 100.00 kr spot + 146.25 kr peak = 246.25 kr/mo"
+      ]
+    },
+    {
+      "id": "SE-KVARTS-10-WINTER-SPIKE-250-ORE-SE4",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "se-kvartspris-2026",
+      "sourceRefs": [
+        "skatteverket.se-energiskatt-2026-36.0-ore",
+        "ellevio.se-effekttariff-2026"
+      ],
+      "input": {
+        "biddingZone": "SE4",
+        "shiftProfile": "evNight",
+        "monthlyKwh": "2000",
+        "spotOreNet": "250,00",
+        "peakKw": "12,0",
+        "peakFeeKrKwGross": "81,25",
+        "fixedGridKrMoGross": "395,00",
+        "gridTransferOreGross": "7,00"
+      },
+      "expected": {
+        "unshiftedSpotOre": "625000",
+        "shiftedSpotOre": "500000",
+        "energiskattGrossOre": "90000",
+        "gridTransferOre": "14000",
+        "unshiftedPeakOre": "97500",
+        "shiftedPeakOre": "48750",
+        "unshiftedMonthlyOre": "866000",
+        "shiftedMonthlyOre": "692250",
+        "totalSavingsMonthlyOre": "173750",
+        "totalSavingsAnnualOre": "2085000"
+      },
+      "derivation": [
+        "Cold winter spike (250 öre/kWh excl. moms, 12.0 kW peak): night shifting saves 1,737.50 kr/mo (20,850.00 kr/yr)"
+      ]
+    },
+    {
+      "id": "SE-KVARTS-11-EXACT-HALF-UP-MIDPOINTS",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "se-kvartspris-2026",
+      "sourceRefs": [
+        "se-kvartspris/half-up-rounding"
+      ],
+      "input": {
+        "biddingZone": "SE3",
+        "shiftProfile": "evHeatNight",
+        "monthlyKwh": "123",
+        "spotOreNet": "77,77",
+        "peakKw": "3,3",
+        "peakFeeKrKwGross": "81,25",
+        "fixedGridKrMoGross": "395,00",
+        "gridTransferOreGross": "7,00"
+      },
+      "expected": {
+        "shiftedSpotHunOre": "5599",
+        "unshiftedSpotOre": "11957",
+        "shiftedSpotOre": "8608",
+        "energiskattGrossOre": "5535",
+        "gridTransferOre": "861",
+        "unshiftedPeakOre": "26813",
+        "shiftedPeakHunKw": "165",
+        "shiftedPeakOre": "13406",
+        "unshiftedMonthlyOre": "84666",
+        "shiftedMonthlyOre": "67910",
+        "totalSavingsMonthlyOre": "16756"
+      },
+      "derivation": [
+        "Verifies exact HALF_UP on .5 midpoint: unshiftedPeakOre = round(33*8125/10 = 26812.5) = 26813; shiftedPeakOre = round(165*8125/100 = 13406.25) = 13406"
+      ]
+    },
+    {
+      "id": "SE-KVARTS-12-CUSTOM-DSO-50KR-KW",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "se-kvartspris-2026",
+      "sourceRefs": [
+        "ei.se-effekttariffer-2026"
+      ],
+      "input": {
+        "biddingZone": "SE3",
+        "shiftProfile": "evNight",
+        "monthlyKwh": "1000",
+        "spotOreNet": "80,00",
+        "peakKw": "8,0",
+        "peakFeeKrKwGross": "50,00",
+        "fixedGridKrMoGross": "300,00",
+        "gridTransferOreGross": "10,00"
+      },
+      "expected": {
+        "unshiftedSpotOre": "100000",
+        "shiftedSpotOre": "80000",
+        "unshiftedPeakOre": "40000",
+        "shiftedPeakOre": "20000",
+        "unshiftedMonthlyOre": "225000",
+        "shiftedMonthlyOre": "185000",
+        "totalSavingsMonthlyOre": "40000"
+      },
+      "derivation": [
+        "Custom DSO tariff (50 kr/kW, 300 kr fixed, 10 öre/kWh transfer): saves 200 kr spot + 200 kr peak = 400.00 kr/mo"
+      ]
+    },
+    {
+      "id": "SE-KVARTS-13-LARGE-FUSE-35A-990KR",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "se-kvartspris-2026",
+      "sourceRefs": [
+        "ellevio.se-35A-990kr-2026"
+      ],
+      "input": {
+        "biddingZone": "SE3",
+        "shiftProfile": "evHeatNight",
+        "monthlyKwh": "2500",
+        "spotOreNet": "92,00",
+        "peakKw": "15,0",
+        "peakFeeKrKwGross": "81,25",
+        "fixedGridKrMoGross": "990,00",
+        "gridTransferOreGross": "7,00"
+      },
+      "expected": {
+        "unshiftedSpotOre": "287500",
+        "shiftedSpotOre": "207000",
+        "energiskattGrossOre": "112500",
+        "gridTransferOre": "17500",
+        "unshiftedPeakOre": "121875",
+        "shiftedPeakOre": "60938",
+        "unshiftedMonthlyOre": "638375",
+        "shiftedMonthlyOre": "496938",
+        "totalSavingsMonthlyOre": "141437"
+      },
+      "derivation": [
+        "Ellevio 35A fuse (990 kr/mo fixed, 15.0 kW peak): saves 805.00 kr spot + 609.37 kr peak = 1,414.37 kr/mo"
+      ]
+    },
+    {
+      "id": "SE-KVARTS-14-SE1-LOW-SPOT-18-50-ORE",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "se-kvartspris-2026",
+      "sourceRefs": [
+        "skatteverket.se-norrlandsavdrag-2026-26.4-ore"
+      ],
+      "input": {
+        "biddingZone": "SE1",
+        "taxRegion": "north",
+        "shiftProfile": "evNight",
+        "monthlyKwh": "1000",
+        "spotOreNet": "18,50",
+        "peakKw": "6,0",
+        "peakFeeKrKwGross": "81,25",
+        "fixedGridKrMoGross": "395,00",
+        "gridTransferOreGross": "7,00"
+      },
+      "expected": {
+        "unshiftedSpotOre": "23125",
+        "shiftedSpotOre": "18500",
+        "energiskattGrossOre": "33000",
+        "unshiftedPeakOre": "48750",
+        "shiftedPeakOre": "24375",
+        "unshiftedMonthlyOre": "151375",
+        "shiftedMonthlyOre": "122375",
+        "spotSavingsMonthlyOre": "4625",
+        "peakSavingsMonthlyOre": "24375",
+        "totalSavingsMonthlyOre": "29000"
+      },
+      "derivation": [
+        "Low SE1 spot (18.50 öre excl. moms): Effekttariff savings (243.75 kr/mo) exceed spot savings (46.25 kr/mo) by >5x"
+      ]
+    },
+    {
+      "id": "SE-KVARTS-15-MAX-BOUNDARY-15000KWH-50KW",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "se-kvartspris-2026",
+      "sourceRefs": [
+        "se-kvartspris/max-boundary"
+      ],
+      "input": {
+        "biddingZone": "SE4",
+        "shiftProfile": "evHeatNight",
+        "monthlyKwh": "15000",
+        "spotOreNet": "100,00",
+        "peakKw": "50,0",
+        "peakFeeKrKwGross": "81,25",
+        "fixedGridKrMoGross": "395,00",
+        "gridTransferOreGross": "7,00"
+      },
+      "expected": {
+        "unshiftedSpotOre": "1875000",
+        "shiftedSpotOre": "1350000",
+        "energiskattGrossOre": "675000",
+        "gridTransferOre": "105000",
+        "unshiftedPeakOre": "406250",
+        "shiftedPeakOre": "203125",
+        "unshiftedMonthlyOre": "3100750",
+        "shiftedMonthlyOre": "2372625",
+        "totalSavingsMonthlyOre": "728125",
+        "totalSavingsAnnualOre": "8737500"
+      },
+      "derivation": [
+        "Max 15,000 kWh + 50.0 kW boundary stays exact in BigInt without overflow: saves 7,281.25 kr/mo (87,375.00 kr/yr)"
+      ]
+    },
+    {
+      "id": "SE-KVARTS-16-ALL-ZERO-COSTS-SE1-TAX-FLOOR",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "se-kvartspris-2026",
+      "sourceRefs": [
+        "skatteverket.se-norrlandsavdrag-2026-26.4-ore"
+      ],
+      "input": {
+        "biddingZone": "SE1",
+        "taxRegion": "north",
+        "shiftProfile": "light",
+        "monthlyKwh": "100",
+        "spotOreNet": "0,00",
+        "peakKw": "0,0",
+        "peakFeeKrKwGross": "0,00",
+        "fixedGridKrMoGross": "0,00",
+        "gridTransferOreGross": "0,00"
+      },
+      "expected": {
+        "energiskattGrossOre": "3300",
+        "unshiftedMonthlyOre": "3300",
+        "shiftedMonthlyOre": "3300",
+        "totalSavingsMonthlyOre": "0",
+        "unshiftedAllInHunOre": "3300",
+        "shiftedAllInHunOre": "3300",
+        "shiftedVatMonthlyOre": "660"
+      },
+      "derivation": [
+        "With 0 spot and 0 grid fees in SE1, 100 kWh yields exact 33.00 kr/mo Energiskatt incl. 25% moms (6.60 kr moms)"
+      ]
+    },
+    {
+      "id": "SE-KVARTS-17-ELLEVIO-JUN2026-FUSE-20A",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "se-kvartspris-2026",
+      "sourceRefs": [
+        "ellevio.se-ellevio-aterinfor-en-prismodell-utan-effektavgift-2026-06-01",
+        "skatteverket.se-energiskatt-2026-36.0-ore"
+      ],
+      "input": {
+        "biddingZone": "SE3",
+        "taxRegion": "standard",
+        "shiftProfile": "evNight",
+        "monthlyKwh": "1200",
+        "spotOreNet": "92,00",
+        "peakKw": "7,0",
+        "peakFeeKrKwGross": "0,00",
+        "fixedGridKrMoGross": "590,00",
+        "gridTransferOreGross": "26,00"
+      },
+      "expected": {
+        "energiskattNetTenthOre": 360,
+        "energiskattGrossTenthOre": 450,
+        "isNorrlandTax": 0,
+        "unshiftedSpotOre": "138000",
+        "shiftedSpotOre": "110400",
+        "energiskattGrossOre": "54000",
+        "gridTransferOre": "31200",
+        "unshiftedPeakOre": "0",
+        "shiftedPeakOre": "0",
+        "unshiftedMonthlyOre": "282200",
+        "shiftedMonthlyOre": "254600",
+        "spotSavingsMonthlyOre": "27600",
+        "peakSavingsMonthlyOre": "0",
+        "totalSavingsMonthlyOre": "27600",
+        "totalSavingsAnnualOre": "331200",
+        "shiftedVatMonthlyOre": "50920",
+        "fixedFloorGrossHunOre": "7100",
+        "unshiftedAllInHunOre": "23517",
+        "shiftedAllInHunOre": "21217"
+      },
+      "derivation": [
+        "Ellevio Säkringsabonnemang 20A (effective 2026-06-01, no Effektavgift): 590.00 kr/mo fixed + 26.00 öre/kWh transfer (312.00 kr) + 45.0 öre/kWh tax (540.00 kr) + 0.00 kr peak",
+        "Daytime = 1,380.00 + 540.00 + 312.00 + 590.00 = 2,822.00 SEK; Night (-20% spot) = 1,104.00 + 1,442.00 = 2,546.00 SEK -> Savings = 276.00 SEK/mo (3,312.00 SEK/yr)"
+      ]
+    },
+    {
+      "id": "SE-KVARTS-18-SE2-NORRLANDSAVDRAG-DECOUPLED",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "se-kvartspris-2026",
+      "sourceRefs": [
+        "skatteverket.se-norrlandsavdrag-2026-26.4-ore-municipalities-se2",
+        "ellevio.se-effekttariff-2026"
+      ],
+      "input": {
+        "biddingZone": "SE2",
+        "taxRegion": "north",
+        "shiftProfile": "evNight",
+        "monthlyKwh": "1000",
+        "spotOreNet": "50,00",
+        "peakKw": "6,0",
+        "peakFeeKrKwGross": "81,25",
+        "fixedGridKrMoGross": "395,00",
+        "gridTransferOreGross": "7,00"
+      },
+      "expected": {
+        "energiskattNetTenthOre": 264,
+        "energiskattGrossTenthOre": 330,
+        "isNorrlandTax": 1,
+        "unshiftedSpotOre": "62500",
+        "shiftedSpotOre": "50000",
+        "energiskattGrossOre": "33000",
+        "gridTransferOre": "7000",
+        "unshiftedPeakOre": "48750",
+        "shiftedPeakOre": "24375",
+        "unshiftedMonthlyOre": "190750",
+        "shiftedMonthlyOre": "153875",
+        "spotSavingsMonthlyOre": "12500",
+        "peakSavingsMonthlyOre": "24375",
+        "totalSavingsMonthlyOre": "36875",
+        "totalSavingsAnnualOre": "442500",
+        "fixedFloorGrossHunOre": "4000"
+      },
+      "derivation": [
+        "SE2 municipality eligible for Norrlandsavdrag (e.g. Jämtland, Örnsköldsvik, Ånge, Sollefteå): taxRegion='north' applies 26.4 öre excl. moms (33.0 öre incl. 25% moms = 330.00 kr/mo, 120.00 kr/mo less than SE2 standard)",
+        "Daytime = 1,907.50 SEK vs Night = 1,538.75 SEK -> Saves 368.75 SEK/mo (4,425.00 SEK/yr)"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "SE-KVARTS-AMOUNT-001: Exact Swedish öre / kr (0,00 .. 3000,00) with Swedish decimal comma, rejecting grouping separators and sub-öre precision",
+      "digits": 2,
+      "decimal": ",",
+      "group": " ",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "min": "0",
+      "max": "300000",
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "1 000",
+        null
+      ],
+      "extra": [
+        [
+          "81,25",
+          8125
+        ],
+        [
+          "395,00",
+          39500
+        ],
+        [
+          "3000,00",
+          300000
+        ],
+        [
+          "3000,01",
+          null
+        ],
+        [
+          "81,255",
+          null
+        ],
+        [
+          "1.234,56",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "monthlyKwhField": {
+        "basis": "SE-KVARTS-FIELD-KWH-001: Monthly consumption accepts integer 0..15000 kWh and retracts on decimals, negatives, or >15000",
+        "field": "monthlyKwh",
+        "outputId": "shiftedMonthlyOre",
+        "valid": [
+          "1200",
+          240738
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-50",
+            null
+          ],
+          [
+            "1200,5",
+            null
+          ],
+          [
+            "15001",
+            null
+          ],
+          [
+            "0",
+            67938
+          ],
+          [
+            "1500",
+            283938
+          ]
+        ]
+      },
+      "spotOreField": {
+        "basis": "SE-KVARTS-FIELD-SPOT-001: Spot price excl. moms accepts 0,00..500,00 öre/kWh and retracts on invalid precision or out-of-range values",
+        "field": "spotOreNet",
+        "outputId": "shiftedMonthlyOre",
+        "valid": [
+          "92,00",
+          240738
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1,00",
+            null
+          ],
+          [
+            "92,005",
+            null
+          ],
+          [
+            "500,01",
+            null
+          ],
+          [
+            "0,00",
+            130338
+          ],
+          [
+            "100,00",
+            250338
+          ]
+        ]
+      },
+      "peakKwField": {
+        "basis": "SE-KVARTS-FIELD-PEAK-001: Top-3 average peak power accepts 0,0..50,0 kW (1 decimal) and retracts on 2 decimals, negatives, or >50,0",
+        "field": "peakKw",
+        "outputId": "shiftedPeakOre",
+        "valid": [
+          "7,0",
+          28438
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1,0",
+            null
+          ],
+          [
+            "7,05",
+            null
+          ],
+          [
+            "50,1",
+            null
+          ],
+          [
+            "0,0",
+            0
+          ],
+          [
+            "8,0",
+            32500
+          ]
+        ]
+      },
+      "peakFeeField": {
+        "basis": "SE-KVARTS-FIELD-PEAKFEE-001: Effekttariff rate accepts 0,00..300,00 kr/kW incl. moms and retracts on invalid values",
+        "field": "peakFeeKrKwGross",
+        "outputId": "shiftedPeakOre",
+        "valid": [
+          "81,25",
+          28438
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-5,00",
+            null
+          ],
+          [
+            "81,255",
+            null
+          ],
+          [
+            "300,01",
+            null
+          ],
+          [
+            "0,00",
+            0
+          ],
+          [
+            "50,00",
+            17500
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "norrlandsavdragZoneBoundary": {
+        "basis": "SE-KVARTS-BOUNDARY-TAX-REGION: Decoupled taxRegion north -> standard in SE2 switches 2026 Energiskatt incl. 25% moms from 33,0 öre (Norrlandsavdrag) to 45,0 öre/kWh",
+        "field": "taxRegion",
+        "outputId": "energiskattGrossTenthOre",
+        "before": [
+          {
+            "biddingZone": "SE2",
+            "taxRegion": "north"
+          },
+          330
+        ],
+        "at": [
+          {
+            "biddingZone": "SE2",
+            "taxRegion": "standard"
+          },
+          450
+        ],
+        "after": [
+          {
+            "biddingZone": "SE3",
+            "taxRegion": "standard"
+          },
+          450
+        ]
+      },
+      "shiftProfileNightDiscountBoundary": {
+        "basis": "SE-KVARTS-BOUNDARY-SHIFT-PROFILE: Switching shiftProfile light -> evNight -> evHeatNight increases spot discount 10% -> 20% -> 28% without reducing Energiskatt",
+        "field": "shiftProfile",
+        "outputId": "shiftedSpotHunOre",
+        "before": [
+          {
+            "spotOreNet": "100,00",
+            "shiftProfile": "light"
+          },
+          9000
+        ],
+        "at": [
+          {
+            "spotOreNet": "100,00",
+            "shiftProfile": "evNight"
+          },
+          8000
+        ],
+        "after": [
+          {
+            "spotOreNet": "100,00",
+            "shiftProfile": "evHeatNight"
+          },
+          7200
+        ]
+      },
+      "zeroKwhDivisionGuard": {
+        "basis": "SE-KVARTS-BOUNDARY-ZERO-KWH: Transitioning monthlyKwh 0 -> 1 -> 2 activates all-in unit cost cleanly without division by zero",
+        "field": "monthlyKwh",
+        "outputId": "energiskattGrossOre",
+        "before": [
+          {
+            "biddingZone": "SE3",
+            "monthlyKwh": "0"
+          },
+          0
+        ],
+        "at": [
+          {
+            "biddingZone": "SE3",
+            "monthlyKwh": "1"
+          },
+          45
+        ],
+        "after": [
+          {
+            "biddingZone": "SE3",
+            "monthlyKwh": "2"
+          },
+          90
+        ]
+      }
+    }
+  }
+}
